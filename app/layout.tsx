@@ -3,6 +3,10 @@ import type { Metadata } from "next";
 import { Fira_Sans } from "next/font/google";
 import "./globals.css";
 import { Header } from "@/components/header";
+import { DeploymentIssues } from "@/components/deployment-issues";
+
+// Set to false once domain renewal and server payments are settled.
+const IS_DEPLOYMENT_SUSPENDED = true;
 
 const _firaSans = Fira_Sans({
   weight: ["400", "600", "700"],
@@ -11,9 +15,12 @@ const _firaSans = Fira_Sans({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://onirubusinessnetwork.com"),
-  title: "ONIRU Business Network - Coming Soon",
-  description:
-    "ONIRU Business Network is coming soon. Stay tuned for something extraordinary.",
+  title: IS_DEPLOYMENT_SUSPENDED
+    ? "Service Unavailable - Deployment Issues"
+    : "ONIRU Business Network - Coming Soon",
+  description: IS_DEPLOYMENT_SUSPENDED
+    ? "This website is temporarily unavailable due to pending domain renewal and server hosting payments."
+    : "ONIRU Business Network is coming soon. Stay tuned for something extraordinary.",
   keywords:
     "ONIRU Business Network, business networking, professional connections, entrepreneurs, startups, business community, collaboration, innovation",
   authors: [{ name: "ONIRU Business Network" }],
@@ -34,17 +41,19 @@ export const metadata: Metadata = {
       "IRU Business Network is coming soon. Stay tuned for something extraordinary.",
     images: ["/onirubusinessnetwork.jpg"],
   },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  robots: IS_DEPLOYMENT_SUSPENDED
+    ? { index: false, follow: false }
+    : {
+        index: true,
+        follow: true,
+        googleBot: {
+          index: true,
+          follow: true,
+          "max-video-preview": -1,
+          "max-image-preview": "large",
+          "max-snippet": -1,
+        },
+      },
   verification: {
     google: "your-google-verification-code",
   },
@@ -58,8 +67,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={_firaSans.variable}>
       <body className={`${_firaSans.className}`}>
-        <Header />
-        <main className="pt-14">{children}</main>
+        {IS_DEPLOYMENT_SUSPENDED ? (
+          <DeploymentIssues />
+        ) : (
+          <>
+            <Header />
+            <main className="pt-14">{children}</main>
+          </>
+        )}
       </body>
     </html>
   );
